@@ -83,8 +83,23 @@
     // 当前得分
     let score = 0;
 
+    // 初始移动间隔（毫秒）与最快移动间隔
+    const BASE_INTERVAL = 150;
+    const MIN_INTERVAL = 50;
+
     // 主循环定时器句柄
     let gameInterval = null;
+
+    // 根据得分计算移动间隔：得分越高间隔越小、速度越快
+    function getSpeed() {
+      return Math.max(MIN_INTERVAL, BASE_INTERVAL - score);
+    }
+
+    // 按当前速度重启主循环定时器
+    function updateSpeed() {
+      clearInterval(gameInterval);
+      gameInterval = setInterval(tick, getSpeed());
+    }
 
     // 在空白格随机生成食物（不与蛇重叠）
     function generateFood() {
@@ -130,6 +145,7 @@
       if (ateFood) {
         score += 10;
         updateScore();
+        updateSpeed(); // 得分增加，蛇速加快
         generateFood();
       } else {
         snake.pop();
@@ -155,7 +171,7 @@
       gameOver = false;
       generateFood();
       updateScore();
-      gameInterval = setInterval(tick, 150);
+      updateSpeed();
       draw();
     }
 
