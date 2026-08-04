@@ -121,3 +121,15 @@
 - 提交 commit `228ef95`
 
 **下一轮该做什么：** 任务 11 —— 吃食物音效（Web Audio API 生成，不用外部文件）。
+任务 11 完成 ✅
+
+**本轮做了什么：**
+- 用 Web Audio API 实现了吃食物音效（无需外部文件）：
+  - `ensureAudio()` —— 首次按键/触摸交互时创建并恢复 `AudioContext`（浏览器要求用户手势后才能出声；不支持 Web Audio API 时静默降级）
+  - `playTone()` —— 用振荡器 + 音量包络（快速起音、指数衰减）合成短音，避免爆音
+  - `playEatSound()` —— 两个上升的"叮"声（880Hz → 1320Hz），在吃到食物时调用
+- 在 keydown 和 touchstart 中触发首次音频初始化
+- 已用 `node --check` 验证 JS 语法无误
+- 已勾选 TASKS.md 任务 11，并在 PROGRESS.md 追加进度，已提交（commit `f5df9d4`）
+
+**下一轮该做：** 任务 12 最终检查——通读全部代码、修复 bug、写 README.md。
