@@ -65,6 +65,7 @@
       border: 2px solid #3a1c71;
       border-radius: 12px;
       box-shadow: 0 0 24px rgba(78, 204, 163, 0.25);
+      touch-action: none; /* 禁止触摸时的滚动/缩放，便于滑动控制 */
     }
 
     .hint {
@@ -87,7 +88,7 @@
       <span class="score-chip">🏆 最高分：<span id="best">0</span></span>
     </div>
     <canvas id="game" width="400" height="400"></canvas>
-    <div class="hint">方向键控制 · <span>P</span> 暂停 · <span>空格</span> 重开</div>
+    <div class="hint">方向键 / 滑动屏幕控制 · <span>P</span> 暂停 · <span>空格</span> 重开</div>
   </div>
 
   <script>
@@ -328,6 +329,32 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); setDir(-1, 0); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); setDir(1, 0); }
     });
+
+    // 触屏滑动控制（移动端）：记录起点，松手时按位移方向转向
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+      // 滑动距离过小视为误触，忽略
+      if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+      // 取位移较大的方向作为移动方向
+      if (Math.abs(dx) > Math.abs(dy)) {
+        setDir(dx > 0 ? 1 : -1, 0);
+      } else {
+        setDir(0, dy > 0 ? 1 : -1);
+      }
+    }, { passive: false });
 
     // 游戏主循环
     function tick() {
