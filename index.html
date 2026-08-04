@@ -80,6 +80,9 @@
     // 游戏是否结束
     let gameOver = false;
 
+    // 是否暂停
+    let paused = false;
+
     // 当前得分
     let score = 0;
 
@@ -152,6 +155,18 @@
       }
     }
 
+    // 切换暂停状态：暂停时停止主循环，继续时按当前速度重启
+    function togglePause() {
+      if (gameOver) return;
+      paused = !paused;
+      if (paused) {
+        clearInterval(gameInterval);
+      } else {
+        updateSpeed();
+      }
+      draw();
+    }
+
     // 更新页面上的得分显示
     function updateScore() {
       document.getElementById('score').textContent = score;
@@ -169,6 +184,7 @@
       nextDir = { x: 1, y: 0 };
       score = 0;
       gameOver = false;
+      paused = false;
       generateFood();
       updateScore();
       updateSpeed();
@@ -201,6 +217,19 @@
         ctx.font = '16px system-ui';
         ctx.fillText('按空格键重开', canvas.width / 2, canvas.height / 2 + 20);
       }
+
+      // 暂停遮罩
+      if (paused) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 32px system-ui';
+        ctx.fillText('已暂停', canvas.width / 2, canvas.height / 2);
+        ctx.font = '16px system-ui';
+        ctx.fillText('按 P 键继续', canvas.width / 2, canvas.height / 2 + 30);
+      }
     }
 
     // 设置方向，禁止直接反向（原地掉头）
@@ -211,6 +240,11 @@
 
     // 键盘控制
     document.addEventListener('keydown', (e) => {
+      // 按 P 键暂停/继续
+      if (e.key === 'p' || e.key === 'P') {
+        togglePause();
+        return;
+      }
       // 游戏结束后按空格键重开
       if (e.key === ' ') {
         e.preventDefault();
