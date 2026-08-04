@@ -69,6 +69,9 @@
     // 食物坐标
     let food = { x: 15, y: 10 };
 
+    // 游戏是否结束
+    let gameOver = false;
+
     // 在空白格随机生成食物（不与蛇重叠）
     function generateFood() {
       let freeCells = [];
@@ -84,12 +87,30 @@
     }
 
     // 移动一步：新蛇头插入头部；吃到食物则保留尾部（变长），否则去掉尾部
+    // 撞墙或撞到自己时游戏结束
     function move() {
+      if (gameOver) return;
       dir = nextDir;
       const head = {
         x: snake[0].x + dir.x,
         y: snake[0].y + dir.y
       };
+
+      // 撞墙检测
+      if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+        gameOver = true;
+        clearInterval(gameInterval);
+        return;
+      }
+
+      // 撞自己检测（尾部本节即将移走，不参与碰撞）
+      const body = snake.slice(0, -1);
+      if (body.some(seg => seg.x === head.x && seg.y === head.y)) {
+        gameOver = true;
+        clearInterval(gameInterval);
+        return;
+      }
+
       snake.unshift(head);
       const ateFood = head.x === food.x && head.y === food.y;
       if (ateFood) {
@@ -112,6 +133,17 @@
         ctx.fillStyle = i === 0 ? '#e94560' : '#4ecca3';
         ctx.fillRect(seg.x * CELL_SIZE, seg.y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
       });
+
+      // 游戏结束遮罩
+      if (gameOver) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 32px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('游戏结束', canvas.width / 2, canvas.height / 2);
+      }
     }
 
     // 设置方向，禁止直接反向（原地掉头）
@@ -133,7 +165,7 @@
       move();
       draw();
     }
-    setInterval(tick, 150);
+    const gameInterval = setInterval(tick, 150);
     draw();
   </script>
 </body>
