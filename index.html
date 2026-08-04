@@ -192,6 +192,7 @@
       snake.unshift(head);
       const ateFood = head.x === food.x && head.y === food.y;
       if (ateFood) {
+        playEatSound(); // 播放吃食物提示音
         score += 10;
         updateScore();
         // 超过历史最高分时刷新并存入 localStorage
@@ -227,6 +228,45 @@
     // 更新页面上的最高分显示
     function updateBest() {
       document.getElementById('best').textContent = best;
+    }
+
+    // 音效：吃食物提示音（Web Audio API 合成，无需外部文件）
+    let audioCtx = null;
+
+    // 创建/恢复音频上下文。浏览器要求用户交互后才能播放声音，
+    // 因此在首次按键或触摸时调用一次
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return; // 不支持 Web Audio API 时静默跳过
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // 播放一个简单的振荡器音（带音量包络，避免爆音）
+    function playTone(freq, startTime, duration, type) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.25, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.05);
+    }
+
+    // 吃到食物时的提示音：两个短促的上升音，形成"叮"的效果
+    function playEatSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      playTone(880, now, 0.08, 'square');
+      playTone(1320, now + 0.08, 0.12, 'square');
     }
 
     // （重）开始游戏：重置所有状态并启动主循环
@@ -313,6 +353,7 @@
 
     // 键盘控制
     document.addEventListener('keydown', (e) => {
+      ensureAudio(); // 首次交互时初始化音频上下文
       // 按 P 键暂停/继续
       if (e.key === 'p' || e.key === 'P') {
         togglePause();
@@ -336,6 +377,7 @@
 
     canvas.addEventListener('touchstart', (e) => {
       e.preventDefault();
+      ensureAudio(); // 首次交互时初始化音频上下文
       const touch = e.touches[0];
       touchStartX = touch.clientX;
       touchStartY = touch.clientY;
