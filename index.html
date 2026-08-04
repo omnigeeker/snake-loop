@@ -51,7 +51,7 @@
 <body>
   <div class="game-wrap">
     <h1>贪吃蛇</h1>
-    <div class="score">得分：<span id="score">0</span></div>
+    <div class="score">得分：<span id="score">0</span>&nbsp;&nbsp;|&nbsp;&nbsp;最高分：<span id="best">0</span></div>
     <canvas id="game" width="400" height="400"></canvas>
   </div>
 
@@ -85,6 +85,16 @@
 
     // 当前得分
     let score = 0;
+
+    // 最高分（localStorage 键名）
+    const BEST_KEY = 'snakeBestScore';
+    let best = 0;
+    // 页面加载时从 localStorage 读取历史最高分（读取失败则视为 0）
+    try {
+      best = parseInt(localStorage.getItem(BEST_KEY)) || 0;
+    } catch (e) {
+      best = 0;
+    }
 
     // 初始移动间隔（毫秒）与最快移动间隔
     const BASE_INTERVAL = 150;
@@ -148,6 +158,12 @@
       if (ateFood) {
         score += 10;
         updateScore();
+        // 超过历史最高分时刷新并存入 localStorage
+        if (score > best) {
+          best = score;
+          localStorage.setItem(BEST_KEY, String(best));
+          updateBest();
+        }
         updateSpeed(); // 得分增加，蛇速加快
         generateFood();
       } else {
@@ -172,6 +188,11 @@
       document.getElementById('score').textContent = score;
     }
 
+    // 更新页面上的最高分显示
+    function updateBest() {
+      document.getElementById('best').textContent = best;
+    }
+
     // （重）开始游戏：重置所有状态并启动主循环
     function startGame() {
       clearInterval(gameInterval);
@@ -187,6 +208,7 @@
       paused = false;
       generateFood();
       updateScore();
+      updateBest();
       updateSpeed();
       draw();
     }
