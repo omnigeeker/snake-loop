@@ -66,7 +66,24 @@
     // 待应用方向，避免一帧内两次转向导致原地掉头
     let nextDir = { x: 1, y: 0 };
 
-    // 移动一步：新蛇头插入头部，去掉尾部（任务3中吃到食物时不去掉尾部从而变长）
+    // 食物坐标
+    let food = { x: 15, y: 10 };
+
+    // 在空白格随机生成食物（不与蛇重叠）
+    function generateFood() {
+      let freeCells = [];
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          if (!snake.some(seg => seg.x === x && seg.y === y)) {
+            freeCells.push({ x, y });
+          }
+        }
+      }
+      if (freeCells.length === 0) return; // 蛇占满网格，游戏胜利，暂不处理
+      food = freeCells[Math.floor(Math.random() * freeCells.length)];
+    }
+
+    // 移动一步：新蛇头插入头部；吃到食物则保留尾部（变长），否则去掉尾部
     function move() {
       dir = nextDir;
       const head = {
@@ -74,13 +91,22 @@
         y: snake[0].y + dir.y
       };
       snake.unshift(head);
-      snake.pop();
+      const ateFood = head.x === food.x && head.y === food.y;
+      if (ateFood) {
+        generateFood();
+      } else {
+        snake.pop();
+      }
     }
 
-    // 绘制蛇
+    // 绘制蛇和食物
     function draw() {
       ctx.fillStyle = '#16213e';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 食物
+      ctx.fillStyle = '#f9d423';
+      ctx.fillRect(food.x * CELL_SIZE, food.y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
 
       snake.forEach((seg, i) => {
         ctx.fillStyle = i === 0 ? '#e94560' : '#4ecca3';
