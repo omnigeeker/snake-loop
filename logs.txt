@@ -87,3 +87,15 @@
 - 已提交：`e286a35`（完成任务7：实现暂停功能）
 
 **下一轮该做：** 任务 8 — 用 localStorage 保存最高分。
+完成任务 8：用 localStorage 保存最高分。
+
+**本轮改动：**
+- 页面得分栏新增"最高分"显示（`<span id="best">`），与得分同排展示
+- 新增 `BEST_KEY` 常量与 `best` 变量，页面加载时从 localStorage 读取历史最高分（`try/catch` 兜底，读取失败视为 0）
+- 新增 `updateBest()` 函数刷新最高分显示
+- 吃到食物加分后，若 `score > best` 则更新最高分并 `localStorage.setItem` 持久化
+- `startGame()` 中调用 `updateBest()` 初始化显示
+
+**验证：** JS 语法检查通过（`node --check` OK）。
+
+**下一步建议（任务 9）：** 美化界面——配色、居中布局、标题（当前已有基础深色配色与居中布局，可进一步优化）。

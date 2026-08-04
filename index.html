@@ -12,47 +12,82 @@
     }
 
     body {
-      background: #1a1a2e;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 20px;
     }
 
     .game-wrap {
       text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 30px 40px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
     }
 
     h1 {
+      margin-bottom: 18px;
+      font-size: 36px;
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, #e94560, #ff6b6b, #f9d423);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
       color: #e94560;
-      margin-bottom: 16px;
-      font-size: 28px;
-      letter-spacing: 2px;
     }
 
-    .score {
+    .scoreboard {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .score-chip {
+      background: rgba(78, 204, 163, 0.15);
+      border: 1px solid rgba(78, 204, 163, 0.35);
       color: #4ecca3;
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 600;
-      margin-bottom: 12px;
+      padding: 6px 16px;
+      border-radius: 999px;
     }
 
     canvas {
       display: block;
       margin: 0 auto;
-      background: #16213e;
-      border: 2px solid #0f3460;
-      border-radius: 8px;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+      background: #0b132b;
+      border: 2px solid #3a1c71;
+      border-radius: 12px;
+      box-shadow: 0 0 24px rgba(78, 204, 163, 0.25);
+    }
+
+    .hint {
+      margin-top: 14px;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .hint span {
+      color: #f9d423;
     }
   </style>
 </head>
 <body>
   <div class="game-wrap">
-    <h1>贪吃蛇</h1>
-    <div class="score">得分：<span id="score">0</span>&nbsp;&nbsp;|&nbsp;&nbsp;最高分：<span id="best">0</span></div>
+    <h1>🐍 贪吃蛇</h1>
+    <div class="scoreboard">
+      <span class="score-chip">得分：<span id="score">0</span></span>
+      <span class="score-chip">🏆 最高分：<span id="best">0</span></span>
+    </div>
     <canvas id="game" width="400" height="400"></canvas>
+    <div class="hint">方向键控制 · <span>P</span> 暂停 · <span>空格</span> 重开</div>
   </div>
 
   <script>
@@ -215,15 +250,30 @@
 
     // 绘制蛇和食物
     function draw() {
-      ctx.fillStyle = '#16213e';
+      // 背景
+      ctx.fillStyle = '#0b132b';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 网格线
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < GRID_SIZE; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * CELL_SIZE, 0);
+        ctx.lineTo(i * CELL_SIZE, canvas.height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * CELL_SIZE);
+        ctx.lineTo(canvas.width, i * CELL_SIZE);
+        ctx.stroke();
+      }
 
       // 食物
       ctx.fillStyle = '#f9d423';
       ctx.fillRect(food.x * CELL_SIZE, food.y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
 
       snake.forEach((seg, i) => {
-        ctx.fillStyle = i === 0 ? '#e94560' : '#4ecca3';
+        ctx.fillStyle = i === 0 ? '#e94560' : (i % 2 === 0 ? '#4ecca3' : '#3cb48f');
         ctx.fillRect(seg.x * CELL_SIZE, seg.y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
       });
 
