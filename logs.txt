@@ -133,3 +133,16 @@
 - 已勾选 TASKS.md 任务 11，并在 PROGRESS.md 追加进度，已提交（commit `f5df9d4`）
 
 **下一轮该做：** 任务 12 最终检查——通读全部代码、修复 bug、写 README.md。
+任务 12 已完成，所有任务全部勾选。本轮工作总结：
+
+## 完成内容
+
+**通读代码后修复了 2 个 bug：**
+
+1. **原地掉头检测绕过 bug**（`index.html:349-354`）— 原 `setDir` 基于 `nextDir`（待应用方向）判断反向，导致一帧内连续按两个方向键（如先上后左）时能绕过检测实现 180° 掉头、蛇头撞进身体。改为基于当前实际移动方向 `dir` 判断，彻底堵住该路径。
+
+2. **localStorage 写入未兜底**（`index.html:199-205`）— 隐私模式等场景下 `setItem` 会抛 `QuotaExceededError`，异常会穿透 `move()` → `tick()` 杀掉 `setInterval` 主循环导致游戏卡死。已用 try/catch 包裹，存储不可用时仅本次会话保留最高分。
+
+**新增 `README.md`**：包含运行方式、操作方式、功能特性与实现细节说明。
+
+**验证**：提取 `index.html` 内联 JS 通过 `node --check` 语法检查（OK）；TASKS.md 任务 12 已打勾；PROGRESS.md 已追加本轮记录并以 `ALL_TASKS_DONE` 收尾；改动已提交为 `691a8fd`，工作区干净。
